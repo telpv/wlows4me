@@ -1,0 +1,26 @@
+name: Download Offline Python Packages (Windows)
+
+on:
+  workflow_dispatch: # Запуск вручную по кнопке в интерфейсе GitHub
+
+jobs:
+  build-wheels:
+    runs-on: windows-latest # Собираем строго под Windows, чтобы подтянулись нужные бинарники
+
+    steps:
+      - name: Настройка Python
+        uses: actions/setup-python@v5
+        with:
+          # ВАЖНО: укажите здесь ту же версию Python, что стоит у вас на рабочем ПК (например, '3.11' или '3.12')
+          python-version: '3.11'
+
+      - name: Скачивание пакетов и всех зависимостей
+        run: |
+          mkdir wheels
+          pip download playwright pywin32 httpx --dest ./wheels
+
+      - name: Загрузка архива в артефакты
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-offline-packages
+          path: ./wheels
